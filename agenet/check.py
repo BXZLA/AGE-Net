@@ -10,7 +10,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from .config import ROOT as PACKAGE_ROOT, SPLIT_DIR, CIF_DIR
+from .config import ARCHITECTURES, ROOT as PACKAGE_ROOT, SPLIT_DIR, CIF_DIR
 from .data import collate_graphs
 from .predict import (
     DEFAULT_ATOM_INIT,
@@ -33,8 +33,8 @@ EXPECTED_HASHES = {
     "data/splits/finetune_train_core.csv": "dfd51dbb09766a10d502f4fced88e4b345a4d3d465dbd4a34ec69d50c3d8ab80",
     "data/splits/val_SSE.csv": "dc83a54d4ed76d0184a7e77246cf66a3e4d65c348510fbc6be155e7430759b0b",
     "data/splits/test_B.csv": "20d4e5e57e6ac7ab85372d7cea786258c99b667a2a68d0a63754a76c40989645",
-    "checkpoints/K/model_best.pth.tar": "3c32325facc783edc42f0fc3078cceeffe29c777bdacafe6c423a030c3bf21bb",
-    "checkpoints/G/model_best.pth.tar": "48b16c2c4f244951acf041afa59c2125290c5383b31de42f26f0a33f9a053e3e",
+    "checkpoints/K/model_best.pth.tar": "31d475203b73cddc41b16fb52858d0e1cdeedca8e5c53678f68a26d911c949c8",
+    "checkpoints/G/model_best.pth.tar": "b931fa310b673331faacd9d29c09e7f4efb2ac5a594641b1b031db13c4071d45",
     "data/atom_init.json": "cb90bd2257dbf8cfc4e6b2b6d4348d4616e8e9680f1339b1461137032e0f1894",
 }
 
@@ -89,12 +89,12 @@ def verify_assets() -> None:
     checkpoint_expectations = {
         "K": (
             PACKAGE_ROOT / "checkpoints" / "K" / "model_best.pth.tar",
-            "dslapm_edge_plain",
+            ARCHITECTURES["K"],
             141738,
         ),
         "G": (
             PACKAGE_ROOT / "checkpoints" / "G" / "model_best.pth.tar",
-            "dslapm_edge_cgcnn",
+            ARCHITECTURES["G"],
             142314,
         ),
     }
@@ -104,8 +104,13 @@ def verify_assets() -> None:
         checkpoint = load_checkpoint(path)
         if checkpoint.get("prop") != prop:
             failures.append("{} checkpoint prop mismatch".format(prop))
-        if checkpoint.get("arch") != arch:
+        if (
+            checkpoint.get("arch") != arch
+            or checkpoint.get("args", {}).get("arch") != arch
+        ):
             failures.append("{} checkpoint arch mismatch".format(prop))
+        if checkpoint.get("protocol") != "agenet":
+            failures.append("{} checkpoint protocol mismatch".format(prop))
         if checkpoint.get("param_count") != param_count:
             failures.append("{} checkpoint param_count mismatch".format(prop))
         if checkpoint.get("args", {}).get("n_conv") != 4:
@@ -130,7 +135,7 @@ def verify_assets() -> None:
     print("[ok] unique material IDs and CIF files: {}".format(len(all_ids)))
     print("[ok] split disjointness")
     print("[ok] atom features and checkpoint SHA256 hashes")
-    print("[ok] checkpoint metadata for K/plain and G/Fourier-F5")
+    print("[ok] checkpoint metadata for K/scalar and G/Fourier-F5")
 
 
 def smoke_test() -> None:
@@ -193,7 +198,7 @@ def smoke_test() -> None:
 
     print("[ok] packaged imports")
     print(
-        "[ok] K plain-angle checkpoint epoch={} inference".format(checkpoint["epoch"])
+        "[ok] K scalar-angle checkpoint epoch={} inference".format(checkpoint["epoch"])
     )
     print("[ok] G Fourier-angle (F=5) checkpoint inference")
     print("[ok] finite predictions for 2 real CIF structures")

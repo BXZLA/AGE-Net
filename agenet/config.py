@@ -7,7 +7,9 @@ ATOM_INIT = ROOT / "data" / "atom_init.json"
 CHECKPOINTS = {
     prop: ROOT / "checkpoints" / prop / "model_best.pth.tar" for prop in ("K", "G")
 }
-ARCHITECTURES = {"K": "dslapm_edge_plain", "G": "dslapm_edge_cgcnn"}
+SCALAR = "agenet_scalar"
+FOURIER = "agenet_fourier"
+ARCHITECTURES = {"K": SCALAR, "G": FOURIER}
 
 ATOM_FEA_LEN = 64
 H_FEA_LEN = 128

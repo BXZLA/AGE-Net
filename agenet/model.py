@@ -3,12 +3,13 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .angles import PlainAngleEncoder, angle_embedding
+from .config import FOURIER, SCALAR
 
 
 VALID_ARCHS = (
     "param_matched_cgcnn",
-    "dslapm_edge_cgcnn",
-    "dslapm_edge_plain",
+    FOURIER,
+    SCALAR,
 )
 
 
@@ -121,7 +122,7 @@ class AGENet(nn.Module):
         h_fea_len=128,
         n_h=1,
         classification=False,
-        arch="dslapm_edge_cgcnn",
+        arch=FOURIER,
         fc_edge=64,
         num_frequencies=5,
     ):
@@ -135,7 +136,7 @@ class AGENet(nn.Module):
 
         self.embedding = nn.Linear(orig_atom_fea_len, atom_fea_len)
         self.edge_proj = nn.Linear(nbr_fea_len, fc_edge)
-        if arch == "dslapm_edge_plain":
+        if arch == SCALAR:
             self.angle_encoder = PlainAngleEncoder(
                 fc_edge, num_frequencies=num_frequencies
             )

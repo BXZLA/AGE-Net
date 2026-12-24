@@ -39,7 +39,7 @@ python -m agenet.train --property K
 python -m agenet.train --property G
 ```
 
-The [supplied weights](checkpoints/) use seed 42. K uses scalar angles and G uses five Fourier frequencies. See [training settings](agenet/config.py).
+The [supplied weights](checkpoints/) use seed 42. The K model (`agenet_scalar`) uses scalar angles. The G model (`agenet_fourier`) uses five Fourier frequencies. See [training settings](agenet/config.py).
 
 The [fixed splits and CIFs](data/splits/) accompany the models. The Li-containing splits were selected for balance from 50,000 candidate partitions (seed 20260512) after pooling the earlier training and test sets.
 
