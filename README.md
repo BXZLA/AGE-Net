@@ -1,6 +1,14 @@
 # AGE-Net
 
-AGE-Net predicts the bulk modulus (K) and shear modulus (G) of a crystal from a CIF file. Both are Voigt–Reuss–Hill averages in GPa.
+AGE-Net predicts the Voigt–Reuss–Hill bulk modulus (K) and shear modulus (G) of crystals from CIF files.
+
+## Repository structure
+
+- [agenet/](agenet/) — model, training and prediction code
+- [data/](data/) — crystal structures, fixed data splits and the split script
+- [checkpoints/](checkpoints/) — trained K and G models for seed 42
+- [outputs/](outputs/) — test predictions for seed 42
+- [results/](results/) — five-seed predictions, model comparisons and ablation studies
 
 ## Installation
 
@@ -12,36 +20,29 @@ python -m agenet.check
 
 ## Prediction
 
-List material IDs in the `material_id` column of `materials.csv` and place each `<material_id>.cif` in `cifs/`.
+Use the supplied test set for a first prediction on CPU.
+
+```sh
+python -m agenet.predict --device cpu
+```
+
+For new structures, list the IDs in the `material_id` column of `materials.csv` and place the corresponding `<material_id>.cif` files in `cifs/`.
 
 ```sh
 python -m agenet.predict --input-csv materials.csv --cif-dir cifs
 ```
 
-Read `pred_K_GPa` and `pred_G_GPa` in `outputs/predictions.csv`. To run the supplied test set on CPU, use `python -m agenet.predict --device cpu`.
+Predictions in GPa are saved to `outputs/predictions.csv`.
 
 ## Training
-
-Each model trains on 9,459 Li-free and 536 Li-containing crystals from the Materials Project. Separate sets of 115 Li-containing crystals each serve for validation and testing. The [split protocol](results/README.md#data-split) describes how the reference K and G labels were used to balance the partitions.
 
 ```sh
 python -m agenet.train --property K
 python -m agenet.train --property G
 ```
 
-K uses scalar bond angles (θ/π). G uses five pairs of Fourier features, sin(2πnθ) and cos(2πnθ), with θ in radians and n = 1, …, 5.
-
-## Reproducing the results
-
-The [per-structure predictions](results/predictions.csv) cover five initialisation seeds on the same [fixed split](data/splits/). They include AGE-Net, CGCNN, ALIGNN and the ablation studies. The [weights](checkpoints/) and [inference example](outputs/test_B_predictions.csv) are for AGE-Net seed 42.
-
-The [split and metric checks](results/README.md) run without retraining.
-
-```sh
-python data/replay_split.py
-python results/summarize.py
-```
+See [Results](results/README.md) to reproduce the data split and compute the reported metrics.
 
 ## Acknowledgement
 
-The crystal-graph convolution and data loading code are adapted from [CGCNN](https://github.com/txie-93/cgcnn) under its [MIT license](LICENSE_CGCNN).
+The crystal-graph convolution and data loading code are adapted from [CGCNN](https://github.com/txie-93/cgcnn) under the [MIT license](LICENSE_CGCNN).
