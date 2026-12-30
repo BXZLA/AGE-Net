@@ -1,47 +1,46 @@
 # AGE-Net
 
-AGE-Net predicts the Voigt–Reuss–Hill bulk modulus (K) and shear modulus (G) of a crystal from its CIF structure.
+AGE-Net predicts the bulk modulus (K) and shear modulus (G) of a crystal from a CIF file. Both are Voigt–Reuss–Hill averages in GPa.
 
 ## Installation
-
-From the repository root, run:
 
 ```sh
 conda env create -f environment.yml
 conda activate agenet-paper
+python -m agenet.check
 ```
 
 ## Prediction
 
-List your structures in `materials.csv` under a `material_id` column. Place each matching `<material_id>.cif` in `cifs/`, then run:
+List material IDs in the `material_id` column of `materials.csv` and place each `<material_id>.cif` in `cifs/`.
 
 ```sh
 python -m agenet.predict --input-csv materials.csv --cif-dir cifs
 ```
 
-Read the predicted moduli from `pred_K_GPa` and `pred_G_GPa` in `outputs/predictions.csv`.
+Read `pred_K_GPa` and `pred_G_GPa` in `outputs/predictions.csv`. To run the supplied test set on CPU, use `python -m agenet.predict --device cpu`.
 
-To check the installation and predict the supplied test set on CPU:
+## Training
 
-```sh
-python -m agenet.check
-python -m agenet.predict --device cpu
-```
-
-On Windows CPU, 14 test structures differed from the [reference predictions](outputs/test_B_predictions.csv) beyond rounding. The largest absolute log10 differences were 0.009738 for K and 0.005159 for G.
-
-## Training and data
-
-Each model trains on 9,459 Li-free and 536 Li-containing Materials Project structures combined. Two Li-containing sets of 115 structures each serve separately for model selection and testing.
+Each model trains on 9,459 Li-free and 536 Li-containing crystals from the Materials Project. Separate sets of 115 Li-containing crystals each serve for validation and testing. The [split protocol](results/README.md#data-split) describes how the reference K and G labels were used to balance the partitions.
 
 ```sh
 python -m agenet.train --property K
 python -m agenet.train --property G
 ```
 
-The [supplied weights](checkpoints/) use seed 42. The K model (`agenet_scalar`) uses scalar angles. The G model (`agenet_fourier`) uses five Fourier frequencies. See [training settings](agenet/config.py).
+K uses scalar bond angles (θ/π). G uses five pairs of Fourier features, sin(2πnθ) and cos(2πnθ), with θ in radians and n = 1, …, 5.
 
-The [fixed splits and CIFs](data/splits/) accompany the models. The Li-containing splits were selected for balance from 50,000 candidate partitions (seed 20260512) after pooling the earlier training and test sets.
+## Reproducing the results
+
+The [per-structure predictions](results/predictions.csv) cover five initialisation seeds on the same [fixed split](data/splits/). They include AGE-Net, CGCNN, ALIGNN and the ablation studies. The [weights](checkpoints/) and [inference example](outputs/test_B_predictions.csv) are for AGE-Net seed 42.
+
+The [split and metric checks](results/README.md) run without retraining.
+
+```sh
+python data/replay_split.py
+python results/summarize.py
+```
 
 ## Acknowledgement
 
